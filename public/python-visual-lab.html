@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Visual Lab</title>
+<style>
+:root{
+  --bg:#0e1116;--panel:#161b22;--panel2:#1d242d;--text:#e6edf3;--muted:#8b98a5;--line:#2a323d;
+  --accent:#4f9cff;--yellow:#ffd43b;--good:#3fb950;--bad:#f85149;--purple:#b392f0;--orange:#f0883e;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa;--panel:#ffffff;--panel2:#eef1f5;--text:#1f2328;--muted:#59636e;--line:#d0d7de;
+  --accent:#0969da;--yellow:#bf8700;--good:#1a7f37;--bad:#cf222e;--purple:#8250df;--orange:#bc4c00;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px;white-space:nowrap}
+.logo span{color:var(--yellow)}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{background:none;border:0;color:var(--muted);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.on{background:var(--accent);color:#fff}
+.icon-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.panel{display:none}
+.panel.active{display:block}
+h2{margin:0 0 4px;font-size:22px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+button.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px}
+button.btn:hover{border-color:var(--accent)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.btn:disabled{opacity:.4;cursor:not-allowed}
+select,input[type=text],input[type=number]{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px}
+input[type=range]{accent-color:var(--accent)}
+label.sm{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}
+.status.err{color:var(--bad)}
+
+/* code */
+textarea#src{width:100%;height:300px;resize:vertical;background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:12px;font-family:var(--mono);font-size:14px;line-height:1.6;tab-size:4}
+#codeView{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 0;font-family:var(--mono);font-size:14px;overflow:auto;max-height:340px}
+.cl{display:flex;padding:0 12px 0 0;min-height:23px;border-left:3px solid transparent}
+.cl .no{width:38px;text-align:right;color:var(--muted);padding-right:12px;user-select:none;flex:none}
+.cl .tx{white-space:pre}
+.cl.cur{background:rgba(255,212,59,.16);border-left-color:var(--yellow)}
+.cl.errl{background:rgba(248,81,73,.18);border-left-color:var(--bad)}
+.k{color:var(--purple)}.s{color:var(--good)}.c{color:var(--muted);font-style:italic}.n{color:var(--orange)}.b{color:var(--accent)}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;background:var(--yellow);border-radius:2px;margin-right:4px;vertical-align:middle}
+
+/* viz */
+#viz{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:70px;min-height:200px}
+#arrows{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.colhead{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.frame{border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:10px;overflow:hidden}
+.frame.top{border-color:var(--yellow)}
+.frame .fh{padding:6px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.frame .fh small{color:var(--muted);font-weight:400}
+.vr{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;gap:10px;font-family:var(--mono);font-size:13px}
+.vr .vn{color:var(--accent)}
+.val{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 10px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.val small{color:var(--muted);margin-left:6px;font-size:11px}
+.refdot{width:14px;height:14px;border-radius:50%;background:var(--c,var(--accent));flex:none}
+.chg{animation:flash 1s ease}
+@keyframes flash{0%{background:rgba(255,212,59,.45)}100%{background:transparent}}
+.objcard{border:2px solid var(--c);border-radius:10px;background:var(--panel2);margin-bottom:10px;overflow:hidden}
+.objcard .oh{padding:4px 10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c) 22%,transparent);display:flex;justify-content:space-between}
+.objcard .ob{padding:8px 10px;font-family:var(--mono);font-size:13px}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{display:flex;flex-direction:column;align-items:center}
+.cell .ix{font-size:10px;color:var(--muted)}
+.cell .cv{border:1px solid var(--line);background:var(--panel);padding:2px 9px;min-width:32px;text-align:center;border-radius:5px}
+.kv{display:grid;grid-template-columns:auto auto;gap:3px 12px;justify-content:start}
+.kv .kk{color:var(--accent)}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:1px 9px;margin:2px}
+.desc{margin-top:12px;font-size:14px;min-height:22px}
+#outbox{margin-top:12px;background:#0a0d12;color:#d6e2ee;border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:13px;min-height:54px;white-space:pre-wrap;max-height:140px;overflow:auto}
+#outbox b{color:var(--muted);font-weight:400;display:block;font-size:11px;letter-spacing:.08em;margin-bottom:2px}
+.scrub{flex:1;min-width:120px}
+
+/* sorting */
+.bars{height:320px;display:flex;align-items:flex-end;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;transition:height .12s ease,background .12s;display:flex;justify-content:center;align-items:flex-start;min-width:2px}
+.bar span{font-size:10px;color:#fff;padding-top:2px}
+.bar.range{background:color-mix(in srgb,var(--accent) 60%,var(--yellow))}
+.bar.sorted{background:var(--good)}
+.bar.pivot{background:var(--purple)}
+.bar.cmp{background:var(--yellow)}
+.bar.write{background:var(--orange)}
+.bar.swap{background:var(--bad)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.stats b{font-family:var(--mono)}
+.keybox{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.keybox i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-family:var(--mono);font-size:12px;margin-right:6px}
+
+/* recursion */
+#recwrap{overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+#recsvg{max-width:100%}
+#recsvg text{font-family:var(--mono);font-size:12px;fill:var(--text)}
+#recsvg .newn{animation:fade .45s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.stackitem{font-family:var(--mono);font-size:13px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:4px 10px;margin-bottom:5px}
+.stackitem.top{border-color:var(--yellow);background:rgba(255,212,59,.12)}
+
+/* slicing */
+.tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tile .neg,.tile .pos{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.tile .ch{width:44px;height:50px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:22px;border:2px solid var(--line);border-radius:8px;background:var(--panel2);transition:all .2s;position:relative}
+.tile.sel .ch{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-6px)}
+.tile .ord{position:absolute;top:-9px;right:-7px;background:var(--yellow);color:#000;font-size:10px;font-weight:700;border-radius:9px;padding:0 5px}
+.result{font-family:var(--mono);font-size:18px;text-align:center}
+.result code{background:var(--panel2);padding:2px 10px;border-radius:6px}
+
+/* quiz */
+.qcode{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-family:var(--mono);font-size:14px;white-space:pre;overflow:auto;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;background:var(--panel2);border:2px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-family:var(--mono);font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:rgba(63,185,80,.15)}
+.opt.wrong{border-color:var(--bad);background:rgba(248,81,73,.15)}
+.why{margin-top:10px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:6px;font-size:14px}
+.pbar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.pbar div{height:100%;background:var(--accent);transition:width .3s}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Python <span>Visual Lab</span></div>
+  <nav id="nav">
+    <button data-tab="trace" class="on">Code Visualizer</button>
+    <button data-tab="sort">Sorting</button>
+    <button data-tab="rec">Recursion</button>
+    <button data-tab="slice">Slicing Lab</button>
+    <button data-tab="quiz">Quiz</button>
+  </nav>
+  <button class="icon-btn" id="themeBtn" title="Toggle theme">Theme</button>
+</header>
+
+<main>
+<!-- ============ CODE VISUALIZER ============ -->
+<section id="tab-trace" class="panel active">
+  <h2>Code Visualizer</h2>
+  <p class="sub">Write Python, then step through it one line at a time. Watch variables change and see which names point to the same list.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <select id="examples"></select>
+        <button class="btn primary" id="runBtn">Visualize</button>
+        <button class="btn" id="editBtn" style="display:none">Edit code</button>
+      </div>
+      <textarea id="src" spellcheck="false"></textarea>
+      <div id="codeView" style="display:none"></div>
+      <div class="legend"><i></i>Highlighted line = the line that will run next</div>
+      <div class="status" id="tStatus"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn" id="tFirst" disabled>|&lt;</button>
+        <button class="btn" id="tPrev" disabled>Back</button>
+        <button class="btn primary" id="tPlay" disabled>Play</button>
+        <button class="btn" id="tNext" disabled>Next</button>
+        <button class="btn" id="tLast" disabled>&gt;|</button>
+        <input type="range" class="scrub" id="tScrub" min="0" max="0" value="0" disabled>
+        <label class="sm">Speed <input type="range" id="tSpeed" min="1" max="10" value="5"></label>
+      </div>
+      <div id="viz"><svg id="arrows"></svg>
+        <div><div class="colhead">Frames (variables)</div><div id="frames"></div></div>
+        <div><div class="colhead">Objects (lists, dicts, sets)</div><div id="objects"></div></div>
+      </div>
+      <div class="desc" id="tDesc">Pick an example and press Visualize.</div>
+      <div id="outbox"><b>OUTPUT</b><span id="outText"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SORTING ============ -->
+<section id="tab-sort" class="panel">
+  <h2>Sorting Animator</h2>
+  <p class="sub">Compare how different algorithms work on the same data. Step manually or let them run.</p>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <select id="sAlgo"></select>
+      <label class="sm">Size <input type="range" id="sSize" min="8" max="60" value="24"></label>
+      <label class="sm">Speed <input type="range" id="sSpeed" min="1" max="100" value="60"></label>
+      <button class="btn" id="sNew">New array</button>
+      <button class="btn primary" id="sPlay">Play</button>
+      <button class="btn" id="sStep">Step</button>
+      <button class="btn" id="sReset">Reset</button>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="keybox">
+      <span><i style="background:var(--yellow)"></i>comparing</span>
+      <span><i style="background:var(--bad)"></i>swapped</span>
+      <span><i style="background:var(--orange)"></i>written</span>
+      <span><i style="background:var(--purple)"></i>pivot</span>
+      <span><i style="background:var(--good)"></i>in final position</span>
+    </div>
+    <div class="stats">
+      <span>Comparisons: <b id="sCmp">0</b></span>
+      <span>Swaps / writes: <b id="sSwp">0</b></span>
+      <span id="sState" style="color:var(--muted)">Ready</span>
+    </div>
+    <p id="sInfo" style="margin:12px 0 0;font-size:14px"></p>
+  </div>
+</section>
+
+<!-- ============ RECURSION ============ -->
+<section id="tab-rec" class="panel">
+  <h2>Recursion Tree</h2>
+  <p class="sub">Every call becomes a node. Nodes turn green and show their value as calls return. Turn on memoization to see how many calls disappear.</p>
+  <div class="grid2" style="grid-template-columns:minmax(0,8fr) minmax(0,3fr)">
+    <div class="card">
+      <div class="row" style="margin-bottom:12px">
+        <select id="rKind">
+          <option value="fib">Fibonacci</option>
+          <option value="fact">Factorial</option>
+          <option value="hanoi">Tower of Hanoi</option>
+        </select>
+        <label class="sm">n <input type="number" id="rN" min="1" max="7" value="5" style="width:64px"></label>
+        <label class="sm" id="rMemoLbl"><input type="checkbox" id="rMemo"> Memoization</label>
+        <button class="btn" id="rPrev">Back</button>
+        <button class="btn primary" id="rPlay">Play</button>
+        <button class="btn" id="rNext">Next</button>
+        <button class="btn" id="rReset">Reset</button>
+        <label class="sm">Speed <input type="range" id="rSpeed" min="1" max="10" value="5"></label>
+      </div>
+      <div id="recwrap"><svg id="recsvg"></svg></div>
+      <div class="desc" id="rDesc"></div>
+      <div class="keybox">
+        <span><i style="background:var(--accent)"></i>running (on the call stack)</span>
+        <span><i style="background:var(--good)"></i>returned</span>
+        <span><i style="background:var(--purple)"></i>answered from cache</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="colhead">Call stack (top first)</div>
+      <div id="rStack"></div>
+      <div class="colhead" style="margin-top:14px">Totals</div>
+      <div style="font-size:14px">Calls made: <b id="rCalls">0</b> / <span id="rTotal">0</span><br>Result: <b id="rResult">?</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLICING ============ -->
+<section id="tab-slice" class="panel">
+  <h2>Slicing Lab</h2>
+  <p class="sub">See exactly which items <code>seq[start:stop:step]</code> picks. Leave a box empty to omit it.</p>
+  <div class="card">
+    <div class="row" style="margin-bottom:6px">
+      <label class="sm">Sequence <input type="text" id="slText" value="PYTHON" maxlength="14" style="width:170px"></label>
+      <label class="sm">start <input type="text" id="slA" style="width:60px"></label>
+      <label class="sm">stop <input type="text" id="slB" style="width:60px"></label>
+      <label class="sm">step <input type="text" id="slC" style="width:60px"></label>
+    </div>
+    <div class="row" id="slPresets" style="margin-bottom:6px"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="result" id="slRes"></div>
+    <p class="sub" id="slNote" style="text-align:center;margin-top:10px"></p>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="tab-quiz" class="panel">
+  <h2>Predict the Output</h2>
+  <p class="sub">Read the code, pick what it prints. Each answer comes with the reason. Use the Code Visualizer to check any of them.</p>
+  <div class="card" id="quizBox"></div>
+</section>
+</main>
+<footer>Python runs in your browser through Pyodide. First use of the Code Visualizer downloads the Python engine once.</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+/* ---------- tabs + theme ---------- */
+const tabs=['trace','sort','rec','slice','quiz'];
+function showTab(name){
+  if(!tabs.includes(name))name='trace';
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);
+  if(name==='trace')requestAnimationFrame(drawArrows);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+(function theme(){
+  const saved=store('pvl-theme');
+  const t=saved||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  document.documentElement.dataset.theme=t;
+  $('#themeBtn').onclick=()=>{
+    const n=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=n;store('pvl-theme',n);
+  };
+})();
+
+/* ---------- tiny syntax highlighter ---------- */
+const KW=/^(def|return|if|elif|else|for|while|in|not|and|or|is|import|from|class|lambda|break|continue|pass|with|as|try|except|finally|raise|global|nonlocal|None|True|False)$/;
+const BI=/^(print|range|len|list|dict|set|tuple|int|str|float|sum|min|max|sorted|enumerate|zip|abs|bool)$/;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hl(line){
+  const re=/(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)/g;
+  let out='',last=0,m;
+  while((m=re.exec(line))){
+    out+=esc(line.slice(last,m.index));
+    if(m[1])out+='<span class="c">'+esc(m[1])+'</span>';
+    else if(m[2])out+='<span class="s">'+esc(m[2])+'</span>';
+    else if(m[3]){
+      if(KW.test(m[3]))out+='<span class="k">'+m[3]+'</span>';
+      else if(BI.test(m[3]))out+='<span class="b">'+m[3]+'</span>';
+      else out+=esc(m[3]);
+    } else out+='<span class="n">'+m[4]+'</span>';
+    last=re.lastIndex;
+  }
+  return out+esc(line.slice(last));
+}
+
+/* =====================================================
+   CODE VISUALIZER (Pyodide)
+   ===================================================== */
+const TRACER_SRC=String.raw`
+import sys, io, json, types
+
+_PRIM = (int, float, str, bool, type(None), complex, bytes)
+
+def _short(v, n=40):
+    try:
+        r = repr(v)
+    except Exception:
+        r = '<unrepr>'
+    return r if len(r) <= n else r[:n-1] + '...'
+
+def _describe(v):
+    t = type(v).__name__
+    if isinstance(v, _PRIM):
+        return {'k': 'prim', 't': t, 'r': _short(v, 30)}
+    oid = id(v)
+    if isinstance(v, (list, tuple)):
+        return {'k': 'seq', 't': t, 'id': oid, 'items': [_short(x, 14) for x in v[:12]], 'more': max(0, len(v) - 12)}
+    if isinstance(v, dict):
+        return {'k': 'dict', 't': t, 'id': oid, 'items': [[_short(a, 12), _short(b, 14)] for a, b in list(v.items())[:10]], 'more': max(0, len(v) - 10)}
+    if isinstance(v, (set, frozenset)):
+        return {'k': 'set', 't': t, 'id': oid, 'items': [_short(x, 14) for x in list(v)[:12]], 'more': max(0, len(v) - 12)}
+    return {'k': 'obj', 't': t, 'id': oid, 'r': _short(v, 30)}
+
+def _vars(d):
+    out = []
+    for k, v in list(d.items()):
+        if k.startswith('__') or isinstance(v, (types.FunctionType, types.ModuleType, type, types.BuiltinFunctionType)):
+            continue
+        x = _describe(v)
+        x['n'] = k
+        out.append(x)
+    return out
+
+def _stack(frame):
+    out = []
+    f = frame
+    while f is not None:
+        if f.f_code.co_filename == '<user>':
+            name = f.f_code.co_name
+            out.append({'fn': 'Global' if name == '<module>' else name, 'line': f.f_lineno, 'vars': _vars(f.f_locals)})
+        f = f.f_back
+    out.reverse()
+    return out
+
+class _Stop(Exception):
+    pass
+
+def _no_input(*a, **k):
+    raise RuntimeError('input() is not supported in the visualizer. Assign a value instead.')
+
+def run_trace(src, limit=300):
+    steps = []
+    buf = io.StringIO()
+    result = {'steps': steps, 'error': None, 'truncated': False, 'err_line': None}
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != '<user>':
+            return None
+        name = frame.f_code.co_name
+        if event == 'line' or (event == 'return' and name[0] != '<'):
+            if len(steps) >= limit:
+                raise _Stop()
+            s = {'line': frame.f_lineno, 'ev': event, 'stack': _stack(frame), 'out': len(buf.getvalue())}
+            if event == 'return':
+                s['ret'] = _short(arg, 30)
+            steps.append(s)
+        return tracer
+
+    old = sys.stdout
+    sys.stdout = buf
+    g = {'__name__': '__main__', 'input': _no_input}
+    try:
+        code = compile(src, '<user>', 'exec')
+        sys.settrace(tracer)
+        try:
+            exec(code, g)
+        finally:
+            sys.settrace(None)
+        steps.append({'line': None, 'ev': 'end', 'stack': [{'fn': 'Global', 'line': None, 'vars': _vars(g)}], 'out': len(buf.getvalue())})
+    except _Stop:
+        result['truncated'] = True
+    except SyntaxError as e:
+        result['error'] = 'SyntaxError: %s' % (e.msg,)
+        result['err_line'] = e.lineno
+    except BaseException as e:
+        tb = e.__traceback__
+        ln = None
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == '<user>':
+                ln = tb.tb_lineno
+            tb = tb.tb_next
+        result['error'] = '%s: %s' % (type(e).__name__, e)
+        result['err_line'] = ln
+        steps.append({'line': ln, 'ev': 'error', 'stack': [{'fn': 'Global', 'line': ln, 'vars': _vars(g)}], 'out': len(buf.getvalue())})
+    finally:
+        sys.stdout = old
+    result['output'] = buf.getvalue()
+    return json.dumps(result)
+`;
+
+const EXAMPLES=[
+{name:'Aliasing: two names, one list',code:`a = [1, 2, 3]
+b = a
+b.append(4)
+c = list(a)
+c.append(99)
+print(a, c)`},
+{name:'Loop with a running total',code:`total = 0
+for i in range(1, 5):
+    total += i
+    print(i, total)`},
+{name:'Recursion: factorial',code:`def fact(n):
+    if n <= 1:
+        return 1
+    return n * fact(n - 1)
+
+print(fact(4))`},
+{name:'Dictionary counter',code:`text = "banana"
+counts = {}
+for ch in text:
+    counts[ch] = counts.get(ch, 0) + 1
+print(counts)`},
+{name:'Trap: mutable default argument',code:`def add(x, bag=[]):
+    bag.append(x)
+    return bag
+
+first = add(1)
+second = add(2)
+print(first, second)`},
+{name:'Swap two values',code:`x = 3
+y = 8
+x, y = y, x
+print(x, y)`}
+];
+
+const T={steps:[],i:0,out:'',timer:null,err:null,colors:new Map(),ids:new Map(),prev:null};
+const PALETTE=['#4f9cff','#3fb950','#f0883e','#b392f0','#ff7b9c','#2dd4bf','#e3b341'];
+let pyodide=null,pyPromise=null;
+
+function loadPy(){
+  if(pyPromise)return pyPromise;
+  pyPromise=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload=async()=>{
+      try{pyodide=await loadPyodide();pyodide.runPython(TRACER_SRC);res(pyodide);}
+      catch(e){pyPromise=null;rej(e);}
+    };
+    s.onerror=()=>{pyPromise=null;rej(new Error('Could not download the Python engine. Check your internet connection and try again.'));};
+    document.head.appendChild(s);
+  });
+  return pyPromise;
+}
+
+function setStatus(msg,isErr){const s=$('#tStatus');s.textContent=msg;s.classList.toggle('err',!!isErr);}
+
+(function initTrace(){
+  const sel=$('#examples');
+  EXAMPLES.forEach((e,i)=>{const o=el('option','',e.name);o.value=i;sel.appendChild(o);});
+  $('#src').value=EXAMPLES[0].code;
+  sel.onchange=()=>{$('#src').value=EXAMPLES[+sel.value].code;toEdit();};
+  $('#src').addEventListener('keydown',e=>{
+    if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;
+      t.value=t.value.slice(0,s)+'    '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+4;}
+  });
+  $('#runBtn').onclick=runTrace;
+  $('#editBtn').onclick=toEdit;
+  $('#tFirst').onclick=()=>goStep(0);
+  $('#tPrev').onclick=()=>goStep(T.i-1);
+  $('#tNext').onclick=()=>goStep(T.i+1);
+  $('#tLast').onclick=()=>goStep(T.steps.length-1);
+  $('#tScrub').oninput=e=>goStep(+e.target.value);
+  $('#tPlay').onclick=()=>T.timer?stopPlay():startPlay();
+  window.addEventListener('keydown',e=>{
+    if(!$('#tab-trace').classList.contains('active')||!T.steps.length)return;
+    if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;
+    if(e.key==='ArrowRight'){goStep(T.i+1);e.preventDefault();}
+    if(e.key==='ArrowLeft'){goStep(T.i-1);e.preventDefault();}
+  });
+  window.addEventListener('resize',drawArrows);
+})();
+
+function toEdit(){
+  stopPlay();
+  $('#src').style.display='';$('#codeView').style.display='none';$('#editBtn').style.display='none';
+}
+function buildCodeView(src,errLine){
+  const cv=$('#codeView');cv.textContent='';
+  src.split('\n').forEach((ln,i)=>{
+    const row=el('div','cl');row.dataset.line=i+1;
+    row.appendChild(el('span','no',String(i+1)));
+    const tx=el('span','tx');tx.innerHTML=hl(ln)||' ';row.appendChild(tx);
+    if(errLine===i+1)row.classList.add('errl');
+    cv.appendChild(row);
+  });
+  $('#src').style.display='none';cv.style.display='';$('#editBtn').style.display='';
+}
+
+async function runTrace(){
+  stopPlay();
+  const src=$('#src').value;
+  if(!src.trim()){setStatus('Write some code first.',true);return;}
+  $('#runBtn').disabled=true;
+  try{
+    if(!pyodide)setStatus('Loading the Python engine (first time only, a few seconds)...');
+    else setStatus('Running...');
+    await loadPy();
+    const raw=pyodide.globals.get('run_trace')(src);
+    const r=JSON.parse(raw);
+    T.steps=r.steps;T.out=r.output||'';T.err=r.error;T.i=0;T.prev=null;
+    T.colors=new Map();T.ids=new Map();
+    buildCodeView(src,r.err_line);
+    const sc=$('#tScrub');sc.max=Math.max(0,T.steps.length-1);
+    ['tFirst','tPrev','tPlay','tNext','tLast','tScrub'].forEach(id=>$('#'+id).disabled=T.steps.length<2);
+    let msg=T.steps.length+' steps recorded.';
+    if(r.truncated)msg='Stopped after '+T.steps.length+' steps (the limit) so the page stays responsive. Your code may contain a very long or infinite loop.';
+    if(r.error)msg=r.error;
+    setStatus(msg,!!r.error||r.truncated);
+    if(T.steps.length)goStep(0);
+    else{$('#frames').textContent='';$('#objects').textContent='';$('#tDesc').textContent=r.error||'Nothing ran.';$('#outText').textContent=T.out;}
+  }catch(e){
+    setStatus(e.message||String(e),true);
+  }finally{$('#runBtn').disabled=false;}
+}
+
+function startPlay(){
+  if(T.i>=T.steps.length-1)goStep(0);
+  $('#tPlay').textContent='Pause';
+  const tick=()=>{
+    if(T.i>=T.steps.length-1){stopPlay();return;}
+    goStep(T.i+1);
+    T.timer=setTimeout(tick,1300-$('#tSpeed').value*120);
+  };
+  T.timer=setTimeout(tick,200);
+}
+function stopPlay(){clearTimeout(T.timer);T.timer=null;$('#tPlay').textContent='Play';}
+
+function goStep(i){
+  if(!T.steps.length)return;
+  i=clamp(i,0,T.steps.length-1);
+  const prev=(i===T.i+1)?T.steps[T.i]:(i===T.i?null:null);
+  T.i=i;$('#tScrub').value=i;
+  renderStep(T.steps[i],i>0?T.steps[i-1]:null,prev!==null||i===0?true:false);
+}
+
+function sigOf(v){return v.k==='prim'?v.t+':'+v.r:JSON.stringify([v.t,v.items||v.r]);}
+
+function renderStep(st,prevSt){
+  // code highlight
+  document.querySelectorAll('#codeView .cl').forEach(r=>r.classList.remove('cur'));
+  if(st.line){const r=document.querySelector('#codeView .cl[data-line="'+st.line+'"]');
+    if(r){r.classList.add('cur');r.scrollIntoView({block:'nearest'});}}
+  // previous signatures for change flashes
+  const prevSig=new Map();
+  if(prevSt)prevSt.stack.forEach((f,fi)=>f.vars.forEach(v=>{
+    prevSig.set(f.fn+'#'+fi+'.'+v.n,sigOf(v));if(v.id)prevSig.set('obj'+v.id,sigOf(v));}));
+  const frames=$('#frames'),objs=$('#objects');
+  frames.textContent='';objs.textContent='';
+  const seen=new Set(),order=[];
+  const topIdx=st.stack.length-1;
+  st.stack.forEach((f,fi)=>{
+    const fr=el('div','frame'+(fi===topIdx?' top':''));
+    const fh=el('div','fh');fh.appendChild(el('span','',f.fn==='Global'?'Global':f.fn+'()'));
+    fh.appendChild(el('small','',f.line?'line '+f.line:'done'));fr.appendChild(fh);
+    if(!f.vars.length){const e=el('div','vr');e.style.color='var(--muted)';e.textContent='(no variables yet)';fr.appendChild(e);}
+    f.vars.forEach(v=>{
+      const row=el('div','vr');row.appendChild(el('span','vn',v.n));
+      const key=f.fn+'#'+fi+'.'+v.n;
+      if(v.k==='prim'){
+        const b=el('span','val',v.r);b.appendChild(el('small','',v.t));row.appendChild(b);
+        if(prevSig.has(key)&&prevSig.get(key)!==sigOf(v))row.classList.add('chg');
+        else if(prevSt&&!prevSig.has(key))row.classList.add('chg');
+      }else{
+        if(!seen.has(v.id)){seen.add(v.id);order.push(v);}
+        if(!T.colors.has(v.id)){T.colors.set(v.id,PALETTE[T.colors.size%PALETTE.length]);T.ids.set(v.id,T.ids.size+1);}
+        const d=el('span','refdot');d.dataset.ref=v.id;d.style.setProperty('--c',T.colors.get(v.id));row.appendChild(d);
+        if(prevSt&&!prevSig.has(key))row.classList.add('chg');
+      }
+      fr.appendChild(row);
+    });
+    frames.appendChild(fr);
+  });
+  order.forEach(o=>{
+    const color=T.colors.get(o.id);
+    const c=el('div','objcard');c.dataset.id=o.id;c.style.setProperty('--c',color);
+    if(prevSt&&prevSig.has('obj'+o.id)&&prevSig.get('obj'+o.id)!==sigOf(o))c.classList.add('chg');
+    const oh=el('div','oh');oh.appendChild(el('span','',o.t));oh.appendChild(el('span','','@'+T.ids.get(o.id)));c.appendChild(oh);
+    const ob=el('div','ob');
+    if(o.k==='seq'){
+      const cells=el('div','cells');
+      o.items.forEach((x,i)=>{const cell=el('div','cell');cell.appendChild(el('span','ix',String(i)));cell.appendChild(el('span','cv',x));cells.appendChild(cell);});
+      if(o.more)cells.appendChild(el('span','ix','+'+o.more+' more'));
+      if(!o.items.length)cells.appendChild(el('span','ix','empty'));
+      ob.appendChild(cells);
+    }else if(o.k==='dict'){
+      const kv=el('div','kv');
+      o.items.forEach(p=>{kv.appendChild(el('span','kk',p[0]));kv.appendChild(el('span','',p[1]));});
+      if(!o.items.length)kv.appendChild(el('span','ix','empty'));
+      ob.appendChild(kv);if(o.more)ob.appendChild(el('div','ix','+'+o.more+' more'));
+    }else if(o.k==='set'){
+      o.items.forEach(x=>ob.appendChild(el('span','chip',x)));
+      if(!o.items.length)ob.appendChild(el('span','ix','empty'));
+    }else ob.textContent=o.r;
+    c.appendChild(ob);objs.appendChild(c);
+  });
+  if(!order.length){const e=el('div','');e.style.cssText='color:var(--muted);font-size:13px';
+    e.textContent='No lists or dicts yet. Variables holding numbers or text are shown directly inside their frame.';objs.appendChild(e);}
+  // description + output
+  let d='';
+  if(st.ev==='end')d='Finished. This is the final state.';
+  else if(st.ev==='error')d='Stopped by an error on line '+st.line+': '+T.err;
+  else if(st.ev==='return')d='Returning '+st.ret+' from '+st.stack[st.stack.length-1].fn+'()';
+  else d='About to run line '+st.line+(st.stack.length>1?' inside '+st.stack[st.stack.length-1].fn+'() (call depth '+(st.stack.length-1)+')':'');
+  $('#tDesc').textContent='Step '+(T.i+1)+' of '+T.steps.length+': '+d;
+  $('#outText').textContent=T.out.slice(0,st.out);
+  requestAnimationFrame(drawArrows);
+}
+
+function drawArrows(){
+  const viz=$('#viz'),svg=$('#arrows');
+  if(!viz||!svg)return;
+  svg.textContent='';
+  const vr=viz.getBoundingClientRect();
+  if(!vr.width)return;
+  svg.setAttribute('width',vr.width);svg.setAttribute('height',vr.height);
+  const NS='http://www.w3.org/2000/svg';
+  viz.querySelectorAll('.refdot').forEach(dot=>{
+    const tgt=viz.querySelector('.objcard[data-id="'+dot.dataset.ref+'"]');if(!tgt)return;
+    const a=dot.getBoundingClientRect(),b=tgt.getBoundingClientRect();
+    const x1=a.left+a.width/2-vr.left,y1=a.top+a.height/2-vr.top;
+    const x2=b.left-vr.left,y2=b.top-vr.top+14;
+    const color=T.colors.get(dot.dataset.ref)||T.colors.get(+dot.dataset.ref)||'#4f9cff';
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('d','M'+x1+' '+y1+' C'+(x1+45)+' '+y1+' '+(x2-45)+' '+y2+' '+(x2-1)+' '+y2);
+    p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width','2');
+    svg.appendChild(p);
+    const h=document.createElementNS(NS,'polygon');
+    h.setAttribute('points',x2+','+y2+' '+(x2-9)+','+(y2-5)+' '+(x2-9)+','+(y2+5));
+    h.setAttribute('fill',color);svg.appendChild(h);
+  });
+}
+
+/* =====================================================
+   SORTING
+   ===================================================== */
+function* bubble(a){
+  const n=a.length,sorted=new Set();
+  for(let i=0;i<n-1;i++){
+    let sw=false;
+    for(let j=0;j<n-1-i;j++){
+      yield {cmp:[j,j+1],sorted};
+      if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];sw=true;yield {swap:[j,j+1],sorted};}
+    }
+    sorted.add(n-1-i);
+    if(!sw)break;
+  }
+  for(let k=0;k<n;k++)sorted.add(k);
+  yield {sorted};
+}
+function* selection(a){
+  const n=a.length,sorted=new Set();
+  for(let i=0;i<n-1;i++){
+    let m=i;
+    for(let j=i+1;j<n;j++){yield {cmp:[m,j],pivot:m,sorted};if(a[j]<a[m])m=j;}
+    if(m!==i){[a[i],a[m]]=[a[m],a[i]];yield {swap:[i,m],sorted};}
+    sorted.add(i);
+  }
+  sorted.add(n-1);yield {sorted};
+}
+function* insertion(a){
+  const n=a.length,sorted=new Set([0]);
+  for(let i=1;i<n;i++){
+    let j=i;
+    while(j>0){
+      yield {cmp:[j-1,j],sorted};
+      if(a[j-1]>a[j]){[a[j-1],a[j]]=[a[j],a[j-1]];yield {swap:[j-1,j],sorted};j--;}else break;
+    }
+    sorted.add(i);
+  }
+  yield {sorted};
+}
+function* mergeSort(a){
+  function* ms(l,r){
+    if(r-l<1)return;
+    const m=(l+r)>>1;
+    yield* ms(l,m);yield* ms(m+1,r);
+    const L=a.slice(l,m+1),R=a.slice(m+1,r+1);
+    let i=0,j=0,k=l;
+    while(i<L.length&&j<R.length){
+      yield {c:1,range:[l,r]};
+      if(L[i]<=R[j])a[k]=L[i++];else a[k]=R[j++];
+      yield {write:[k],range:[l,r]};k++;
+    }
+    while(i<L.length){a[k]=L[i++];yield {write:[k],range:[l,r]};k++;}
+    while(j<R.length){a[k]=R[j++];yield {write:[k],range:[l,r]};k++;}
+  }
+  yield* ms(0,a.length-1);
+  yield {sorted:new Set(a.keys())};
+}
+function* quick(a){
+  const sorted=new Set();
+  function* qs(l,r){
+    if(l>r)return;
+    if(l===r){sorted.add(l);return;}
+    const p=a[r];let i=l;
+    for(let j=l;j<r;j++){
+      yield {cmp:[j,r],pivot:r,sorted};
+      if(a[j]<p){if(i!==j){[a[i],a[j]]=[a[j],a[i]];yield {swap:[i,j],pivot:r,sorted};}i++;}
+    }
+    if(i!==r){[a[i],a[r]]=[a[r],a[i]];yield {swap:[i,r],sorted};}
+    sorted.add(i);
+    yield* qs(l,i-1);yield* qs(i+1,r);
+  }
+  yield* qs(0,a.length-1);
+  yield {sorted:new Set(a.keys())};
+}
+const ALGOS={
+  bubble:{name:'Bubble sort',gen:bubble,best:'O(n)',avg:'O(n²)',worst:'O(n²)',note:'Swaps neighbouring items that are out of order. After each pass the largest remaining value has "bubbled" to the end.'},
+  selection:{name:'Selection sort',gen:selection,best:'O(n²)',avg:'O(n²)',worst:'O(n²)',note:'Scans the unsorted part for the smallest value (purple marks the best so far) and swaps it to the front. It makes very few swaps.'},
+  insertion:{name:'Insertion sort',gen:insertion,best:'O(n)',avg:'O(n²)',worst:'O(n²)',note:'Takes the next item and slides it left until it fits, like sorting playing cards in your hand. Fast on nearly sorted data.'},
+  merge:{name:'Merge sort',gen:mergeSort,best:'O(n log n)',avg:'O(n log n)',worst:'O(n log n)',note:'Splits the list in halves, sorts each half, then merges. The lighter blue range shows the section being merged. Orange bars are written back in order.'},
+  quick:{name:'Quick sort',gen:quick,best:'O(n log n)',avg:'O(n log n)',worst:'O(n²)',note:'Picks the last item as the pivot (purple), moves smaller items before it, and puts the pivot in its final spot. Then it repeats on each side.'}
+};
+const S={a:[],orig:[],gen:null,timer:null,cmp:0,swp:0,done:false};
+(function initSort(){
+  const sel=$('#sAlgo');
+  Object.keys(ALGOS).forEach(k=>{const o=el('option','',ALGOS[k].name);o.value=k;sel.appendChild(o);});
+  sel.onchange=()=>{sReset();};
+  $('#sSize').oninput=()=>sNewArray();
+  $('#sNew').onclick=sNewArray;
+  $('#sReset').onclick=sReset;
+  $('#sPlay').onclick=()=>S.timer?sPause():sPlay();
+  $('#sStep').onclick=()=>{sPause();sStep();};
+  sNewArray();
+})();
+function sNewArray(){
+  const n=+$('#sSize').value;
+  S.orig=Array.from({length:n},()=>5+Math.floor(Math.random()*95));
+  const bars=$('#bars');bars.textContent='';
+  for(let i=0;i<n;i++){const b=el('div','bar');b.appendChild(el('span',''));bars.appendChild(b);}
+  sReset();
+}
+function sReset(){
+  sPause();
+  S.a=S.orig.slice();S.cmp=0;S.swp=0;S.done=false;
+  S.gen=ALGOS[$('#sAlgo').value].gen(S.a);
+  const A=ALGOS[$('#sAlgo').value];
+  $('#sInfo').innerHTML='';
+  const p=$('#sInfo');
+  p.appendChild(document.createTextNode(A.note+' '));
+  p.appendChild(document.createElement('br'));
+  [['Best',A.best],['Average',A.avg],['Worst',A.worst]].forEach(x=>{
+    p.appendChild(document.createTextNode(x[0]+' '));p.appendChild(el('span','badge',x[1]));});
+  sRender({});$('#sState').textContent='Ready';$('#sPlay').textContent='Play';
+}
+function sRender(y){
+  const bars=$('#bars').children,n=S.a.length,showNum=n<=24;
+  const has=(arr,i)=>arr&&arr.includes(i);
+  for(let i=0;i<n;i++){
+    const b=bars[i];
+    let c='bar';
+    if(y.sorted&&y.sorted.has(i))c+=' sorted';
+    else if(y.range&&i>=y.range[0]&&i<=y.range[1])c+=' range';
+    if(y.pivot===i)c+=' pivot';
+    if(has(y.cmp,i))c+=' cmp';
+    if(has(y.write,i))c+=' write';
+    if(has(y.swap,i))c+=' swap';
+    b.className=c;b.style.height=S.a[i]+'%';
+    b.firstChild.textContent=showNum?S.a[i]:'';
+  }
+  $('#sCmp').textContent=S.cmp;$('#sSwp').textContent=S.swp;
+}
+function sStep(){
+  if(S.done)return false;
+  const r=S.gen.next();
+  if(r.done){S.done=true;sPause();$('#sState').textContent='Sorted';$('#sState').style.color='var(--good)';return false;}
+  const y=r.value;
+  if(y.cmp||y.c)S.cmp++;
+  if(y.swap||y.write)S.swp++;
+  $('#sState').textContent='Running';$('#sState').style.color='var(--muted)';
+  sRender(y);return true;
+}
+function sPlay(){
+  if(S.done)sReset();
+  $('#sPlay').textContent='Pause';
+  const tick=()=>{
+    const delay=Math.max(2,420/Math.pow(+$('#sSpeed').value,1.1));
+    if(!sStep())return;
+    S.timer=setTimeout(tick,delay);
+  };
+  S.timer=setTimeout(tick,50);
+}
+function sPause(){clearTimeout(S.timer);S.timer=null;$('#sPlay').textContent='Play';}
+
+/* =====================================================
+   RECURSION TREE
+   ===================================================== */
+const R={nodes:[],ev:[],k:0,timer:null,result:null,W:0,H:0};
+function recBuild(){
+  const kind=$('#rKind').value;
+  const lim=kind==='fib'?7:kind==='fact'?8:4;
+  const n=clamp(parseInt($('#rN').value)||1,1,lim);$('#rN').value=n;$('#rN').max=lim;
+  const memo=kind==='fib'&&$('#rMemo').checked;
+  $('#rMemoLbl').style.visibility=kind==='fib'?'visible':'hidden';
+  const nodes=[],ev=[],cache=new Map();
+  function mk(label,parent){
+    const id=nodes.length;nodes.push({id,label,parent,children:[],val:null,hit:false});
+    if(parent!==null)nodes[parent].children.push(id);
+    ev.push({t:'call',id});return id;
+  }
+  function done(id,v){nodes[id].val=v;ev.push({t:'ret',id,v});return v;}
+  function fib(n,p){
+    const id=mk('fib('+n+')',p);
+    if(memo&&cache.has(n)){nodes[id].hit=true;return done(id,cache.get(n));}
+    let v;if(n<2)v=n;else{v=fib(n-1,id)+fib(n-2,id);if(memo)cache.set(n,v);}
+    return done(id,v);
+  }
+  function fact(n,p){const id=mk('fact('+n+')',p);return done(id,n<=1?1:n*fact(n-1,id));}
+  function hanoi(n,f,t,v,p){
+    const id=mk('hanoi('+n+', '+f+'>'+t+')',p);
+    if(n===1)return done(id,1);
+    return done(id,hanoi(n-1,f,v,t,id)+1+hanoi(n-1,v,t,f,id));
+  }
+  const res=kind==='fib'?fib(n,null):kind==='fact'?fact(n,null):hanoi(n,'A','C','B',null);
+  R.nodes=nodes;R.ev=ev;R.k=0;R.result=res;R.kind=kind;
+  // layout
+  let leaf=0,maxD=0,maxW=0;
+  nodes.forEach(nd=>{maxW=Math.max(maxW,nd.label.length*7.4+20);});
+  (function walk(id,d){
+    const nd=nodes[id];nd.d=d;maxD=Math.max(maxD,d);
+    if(!nd.children.length)nd.x=leaf++;
+    else{nd.children.forEach(c=>walk(c,d+1));nd.x=(nodes[nd.children[0]].x+nodes[nd.children[nd.children.length-1]].x)/2;}
+  })(0,0);
+  R.cx=maxW+14;R.cy=68;R.nw=maxW;
+  R.W=Math.max(leaf*R.cx+10,R.cx+10);R.H=(maxD+1)*R.cy;
+  const calls=nodes.length;$('#rTotal').textContent=calls;
+  recRender();
+}
+function recRender(){
+  const svg=$('#recsvg');svg.textContent='';
+  svg.setAttribute('viewBox','0 0 '+R.W+' '+R.H);svg.style.width=R.W+'px';svg.style.height=R.H+'px';
+  const NS='http://www.w3.org/2000/svg';
+  const visited=new Set(),done=new Set(),stack=[];let last=null;
+  for(let i=0;i<R.k;i++){
+    const e=R.ev[i];last=e;
+    if(e.t==='call'){visited.add(e.id);stack.push(e.id);}
+    else{done.add(e.id);stack.pop();}
+  }
+  const pos=nd=>({x:nd.x*R.cx+R.cx/2+5,y:nd.d*R.cy+30});
+  R.nodes.forEach(nd=>{
+    if(!visited.has(nd.id)||nd.parent===null)return;
+    const a=pos(R.nodes[nd.parent]),b=pos(nd);
+    const l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',a.x);l.setAttribute('y1',a.y+18);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y-18);
+    l.setAttribute('stroke','var(--line)');l.setAttribute('stroke-width','2');svg.appendChild(l);
+  });
+  R.nodes.forEach(nd=>{
+    if(!visited.has(nd.id))return;
+    const p=pos(nd),g=document.createElementNS(NS,'g');
+    const isNew=last&&last.t==='call'&&last.id===nd.id;
+    if(isNew)g.setAttribute('class','newn');
+    const r=document.createElementNS(NS,'rect');
+    r.setAttribute('x',p.x-R.nw/2);r.setAttribute('y',p.y-18);r.setAttribute('width',R.nw);r.setAttribute('height',36);r.setAttribute('rx',9);
+    const isDone=done.has(nd.id);
+    const col=isDone?(nd.hit?'var(--purple)':'var(--good)'):'var(--accent)';
+    r.setAttribute('fill',col);r.setAttribute('fill-opacity',isDone?'0.28':'0.22');r.setAttribute('stroke',col);r.setAttribute('stroke-width','2');
+    g.appendChild(r);
+    const t1=document.createElementNS(NS,'text');t1.setAttribute('x',p.x);t1.setAttribute('y',p.y-3);t1.setAttribute('text-anchor','middle');t1.textContent=nd.label;g.appendChild(t1);
+    const t2=document.createElementNS(NS,'text');t2.setAttribute('x',p.x);t2.setAttribute('y',p.y+11);t2.setAttribute('text-anchor','middle');
+    t2.style.fontWeight='700';t2.textContent=isDone?(nd.hit?'cache: ':'= ')+nd.val:'...';g.appendChild(t2);
+    svg.appendChild(g);
+  });
+  // side panel + text
+  const st=$('#rStack');st.textContent='';
+  stack.slice().reverse().forEach((id,i)=>st.appendChild(el('div','stackitem'+(i===0?' top':''),R.nodes[id].label)));
+  if(!stack.length)st.appendChild(el('div','ix','(empty)'));
+  $('#rCalls').textContent=visited.size;
+  $('#rResult').textContent=R.k>=R.ev.length?R.result:'?';
+  let d='Press Next or Play to start.';
+  if(last){
+    const nd=R.nodes[last.id];
+    if(last.t==='call')d='Calling '+nd.label+(nd.hit?' - answer is already in the cache, so it returns immediately.':'');
+    else d=nd.label+' returns '+last.v+(nd.parent!==null?' to '+R.nodes[nd.parent].label:'. All done.');
+  }
+  $('#rDesc').textContent=d;
+}
+(function initRec(){
+  ['rKind','rN','rMemo'].forEach(id=>$('#'+id).addEventListener('change',()=>{recPause();recBuild();}));
+  $('#rNext').onclick=()=>{recPause();if(R.k<R.ev.length){R.k++;recRender();}};
+  $('#rPrev').onclick=()=>{recPause();if(R.k>0){R.k--;recRender();}};
+  $('#rReset').onclick=()=>{recPause();R.k=0;recRender();};
+  $('#rPlay').onclick=()=>R.timer?recPause():recPlay();
+  recBuild();
+})();
+function recPlay(){
+  if(R.k>=R.ev.length)R.k=0;
+  $('#rPlay').textContent='Pause';
+  const tick=()=>{
+    if(R.k>=R.ev.length){recPause();return;}
+    R.k++;recRender();R.timer=setTimeout(tick,1000-$('#rSpeed').value*85);
+  };
+  R.timer=setTimeout(tick,100);
+}
+function recPause(){clearTimeout(R.timer);R.timer=null;$('#rPlay').textContent='Play';}
+
+/* =====================================================
+   SLICING LAB
+   ===================================================== */
+function sliceIndices(len,start,stop,step){
+  if(step===0)throw new Error('ValueError: slice step cannot be zero');
+  const lower=step>0?0:-1,upper=step>0?len:len-1;
+  const fix=(v,dflt)=>{
+    if(v===null)return dflt;
+    if(v<0){v+=len;if(v<lower)v=lower;}else if(v>upper)v=upper;
+    return v;
+  };
+  const a=fix(start,step>0?lower:upper),b=fix(stop,step>0?upper:lower);
+  const out=[];
+  for(let i=a;step>0?i<b:i>b;i+=step)out.push(i);
+  return out;
+}
+(function initSlice(){
+  const presets=[['[:]','','',''],['[1:4]','1','4',''],['[::2]','','','2'],['[-3:]','-3','',''],['[1:-1]','1','-1',''],['[::-1]','','','-1'],['[4:1:-1]','4','1','-1'],['[2:100]','2','100','']];
+  const box=$('#slPresets');
+  presets.forEach(p=>{const b=el('button','btn',p[0]);b.onclick=()=>{$('#slA').value=p[1];$('#slB').value=p[2];$('#slC').value=p[3];slRender();};box.appendChild(b);});
+  ['slText','slA','slB','slC'].forEach(id=>$('#'+id).addEventListener('input',slRender));
+  slRender();
+})();
+function slRender(){
+  const s=$('#slText').value,n=s.length;
+  const parse=id=>{const v=$('#'+id).value.trim();if(v==='')return null;if(!/^-?\d+$/.test(v))return NaN;return parseInt(v,10);};
+  const a=parse('slA'),b=parse('slB'),c=parse('slC');
+  const tiles=$('#tiles');tiles.textContent='';
+  const res=$('#slRes'),note=$('#slNote');
+  const fmt=v=>v===null?'':String(v);
+  const expr='seq['+fmt(a)+':'+fmt(b)+(c!==null?':'+fmt(c):'')+']';
+  let idx=[],err=null;
+  if([a,b,c].some(v=>Number.isNaN(v)))err='Use whole numbers (like 2 or -1) in start, stop and step.';
+  else{try{idx=sliceIndices(n,a,b,c===null?1:c);}catch(e){err=e.message;}}
+  const order=new Map();idx.forEach((v,i)=>order.set(v,i+1));
+  for(let i=0;i<n;i++){
+    const t=el('div','tile'+(order.has(i)?' sel':''));
+    t.appendChild(el('span','neg',String(i-n)));
+    const ch=el('div','ch',s[i]===' '?'_':s[i]);
+    if(order.has(i))ch.appendChild(el('span','ord',String(order.get(i))));
+    t.appendChild(ch);t.appendChild(el('span','pos',String(i)));tiles.appendChild(t);
+  }
+  if(!n){res.textContent='Type something in the sequence box.';note.textContent='';return;}
+  if(err){res.textContent=err;res.style.color='var(--bad)';note.textContent='';return;}
+  res.style.color='';res.textContent='';
+  res.appendChild(document.createTextNode(expr+'  ->  '));
+  res.appendChild(el('code','',JSON.stringify(idx.map(i=>s[i]).join(''))));
+  const step=c===null?1:c;
+  note.textContent=idx.length?('Picks positions '+idx.join(', ')+(step<0?' (walking backwards).':'. Numbers above tiles show the order picked. Small grey numbers: top = negative index, bottom = positive index.')):'The range is empty, so the result is an empty string. Slices never raise IndexError for out-of-range numbers.';
+}
+
+/* =====================================================
+   QUIZ
+   ===================================================== */
+const QUIZ=[
+{code:`a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)`,opts:['[1, 2, 3]','[1, 2, 3, 4]','[4]','Error'],ans:1,why:'b = a copies the reference, not the list. Both names point at one list, so appending through b changes what a sees. Try the first example in the Code Visualizer.'},
+{code:`print("python"[1:4])`,opts:['pyt','yth','ytho','tho'],ans:1,why:'A slice includes the start index and stops before the stop index. Indexes 1, 2 and 3 give y, t, h.'},
+{code:`print(7 // 2, -7 // 2)`,opts:['3 -3','3 -4','3.5 -3.5','4 -4'],ans:1,why:'// rounds down toward negative infinity. 7 / 2 = 3.5 rounds down to 3, and -3.5 rounds down to -4.'},
+{code:`def add(x, bag=[]):
+    bag.append(x)
+    return bag
+
+add(1)
+print(add(2))`,opts:['[2]','[1, 2]','[1]','Error'],ans:1,why:'The default list is created once, when def runs, and reused on every call. The second call still sees the 1 from the first. This is the "mutable default argument" trap.'},
+{code:`print(bool([]), bool([0]))`,opts:['False False','True True','False True','True False'],ans:2,why:'An empty list is falsy. A list with any element is truthy, even when that element is 0.'},
+{code:`x = 10
+
+def change():
+    x = 5
+
+change()
+print(x)`,opts:['5','10','None','Error'],ans:1,why:'Assigning inside a function creates a new local x. The global x stays 10 unless the function declares global x.'},
+{code:`print(list(range(10, 0, -3)))`,opts:['[10, 7, 4, 1]','[10, 7, 4, 1, 0]','[7, 4, 1]','[10, 6, 2]'],ans:0,why:'range counts down from 10 by 3 and stops before reaching 0: 10, 7, 4, 1. The stop value is never included.'},
+{code:`t = (1, 2)
+t[0] = 5`,opts:['t becomes (5, 2)','Nothing happens','TypeError','ValueError'],ans:2,why:'Tuples are immutable, so assigning to an item raises TypeError.'}
+];
+const Q={i:0,score:0,answered:false};
+function quizRender(){
+  const box=$('#quizBox');box.textContent='';
+  if(Q.i>=QUIZ.length){
+    const best=Math.max(+(store('pvl-best')||0),Q.score);store('pvl-best',String(best));
+    box.appendChild(el('h2','','Score: '+Q.score+' / '+QUIZ.length));
+    box.appendChild(el('p','sub','Best so far on this device: '+best+' / '+QUIZ.length));
+    const b=el('button','btn primary','Try again');b.onclick=()=>{Q.i=0;Q.score=0;quizRender();};box.appendChild(b);
+    return;
+  }
+  const q=QUIZ[Q.i];Q.answered=false;
+  const pb=el('div','pbar');const pi=el('div');pi.style.width=(Q.i/QUIZ.length*100)+'%';pb.appendChild(pi);box.appendChild(pb);
+  box.appendChild(el('div','sub','Question '+(Q.i+1)+' of '+QUIZ.length+'. What does this print?'));
+  box.appendChild(el('div','qcode',q.code));
+  const fb=el('div');
+  q.opts.forEach((o,i)=>{
+    const b=el('button','opt',o);
+    b.onclick=()=>{
+      if(Q.answered)return;Q.answered=true;
+      box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.ans)x.classList.add('right');});
+      if(i===q.ans)Q.score++;else b.classList.add('wrong');
+      fb.appendChild(el('div','why',(i===q.ans?'Correct. ':'Not quite. ')+q.why));
+      const nx=el('button','btn primary',Q.i===QUIZ.length-1?'See score':'Next question');nx.style.marginTop='12px';
+      nx.onclick=()=>{Q.i++;quizRender();};fb.appendChild(nx);
+    };
+    box.appendChild(b);
+  });
+  box.appendChild(fb);
+}
+quizRender();
+
+/* start */
+showTab((location.hash||'').slice(1));
+</script>
+</body>
+</html>
